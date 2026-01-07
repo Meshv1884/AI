@@ -1,0 +1,24 @@
+{% extends 'base_layout.html' %}
+
+{% block title %}Welcome to AI Tools{% endblock %}
+{% block heading %}Welcome to Your AI Tool Application{% endblock %}
+
+{% block content %}
+<div class="text-center text-text-dark">
+    <p class="text-xl mb-8 font-medium">Explore the powerful AI capabilities:</p>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <a href="/speech" class="feature-card bg-blue-50 border-blue-300 text-blue-800">
+            <h2 class="text-2xl font-bold mb-3">Speech Recognition</h2>
+            <p>Convert spoken words into accurate text with ease.</p>
+        </a>
+        <a href="/image" class="feature-card bg-green-50 border-green-300 text-green-800">
+            <h2 class="text-2xl font-bold mb-3">Image Recognition</h2>
+            <p>Upload images and get intelligent descriptions.</p>
+        </a>
+        <a href="/code" class="feature-card bg-purple-50 border-purple-300 text-purple-800">
+            <h2 class="text-2xl font-bold mb-3">Code Generation</h2>
+            <p>Generate code snippets from natural language prompts.</p>
+        </a>
+    </div>
+</div>
+{% endblock %}

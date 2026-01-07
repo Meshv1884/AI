@@ -1,0 +1,130 @@
+{% extends 'base_layout.html' %}
+
+{% block title %}Speech Recognition{% endblock %}
+{% block heading %}Speech Recognition Module{% endblock %}
+
+{% block content %}
+<section class="p-8 bg-card-bg rounded-xl shadow-lg border border-blue-300">
+    <h2 class="text-3xl font-semibold text-primary-blue mb-6 text-center">Speak & Transcribe</h2>
+    <div class="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-4 mb-6">
+        <button
+            id="toggleSpeechBtn"
+            class="action-button bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 focus:ring-blue-400"
+        >
+            Start Listening
+        </button>
+        <p id="speechSupportMessage" class="text-red-500 text-sm hidden font-medium">
+            Web Speech API is not supported in this browser.
+        </p>
+    </div>
+    <textarea
+        id="speechOutput"
+        class="w-full p-4 border border-blue-300 rounded-lg bg-blue-50 text-text-dark focus:ring-4 focus:ring-blue-400 focus:border-transparent h-40 resize-none text-base sm:text-lg shadow-inner"
+        placeholder="Speak into your microphone..."
+        readonly
+    ></textarea>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Define shared classes for better consistency
+    const ACTION_BUTTON_CLASSES = 'px-8 py-3 rounded-full text-white font-semibold transition duration-300 ease-in-out focus:outline-none focus:ring-4 transform hover:scale-105 shadow-md';
+    const STOP_BUTTON_CLASSES = 'bg-gradient-to-r from-red-500 to-red-700 hover:from-red-600 hover:to-red-800 focus:ring-red-400';
+    const START_BUTTON_CLASSES = 'bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 focus:ring-blue-400';
+
+    // --- Speech Recognition Logic ---
+    const toggleSpeechBtn = document.getElementById('toggleSpeechBtn');
+    const speechOutput = document.getElementById('speechOutput');
+    const speechSupportMessage = document.getElementById('speechSupportMessage');
+    let recognition;
+    let isListening = false;
+
+    // Function to process voice commands
+    function performVoiceCommand(command) {
+        command = command.toLowerCase().trim();
+        speechOutput.value += `\n\nCommand Processed: "${command}"`;
+
+        if (command.includes('analyze image')) {
+            speechOutput.value += '\nNavigating to Image Recognition...';
+            setTimeout(() => { window.location.href = '/image'; }, 500); // Small delay for UX
+        } else if (command.includes('generate code')) {
+            speechOutput.value += '\nNavigating to Code Generation...';
+            setTimeout(() => { window.location.href = '/code'; }, 500); // Small delay for UX
+        } else if (command.includes('clear speech')) {
+            speechOutput.value = 'Speech output cleared.';
+        } else if (command.includes('open youtube')) {
+            window.open('https://www.youtube.com/', '_blank'); // Corrected YouTube URL
+            speechOutput.value += '\nOpening YouTube...';
+        } else if (command.includes('open gmail')) {
+            window.open('https://mail.google.com', '_blank');
+            speechOutput.value += '\nOpening Gmail...';
+        } else if (command.includes('what can you do')) {
+            speechOutput.value += '\nI can: "Analyze image" (navigate), "Generate code" (navigate), "Clear speech", "Open YouTube", "Open Gmail".';
+        } else {
+            speechOutput.value += '\nCommand not recognized. Try "What can you do?".';
+        }
+    }
+
+    // Check for Web Speech API support
+    if ('webkitSpeechRecognition' in window) {
+        recognition = new webkitSpeechRecognition();
+        recognition.continuous = false;
+        recognition.interimResults = false;
+        recognition.lang = 'en-US';
+
+        recognition.onresult = (event) => {
+            const finalTranscript = Array.from(event.results)
+                .map(result => result[0].transcript)
+                .join('');
+            speechOutput.value = "You said: " + finalTranscript;
+            performVoiceCommand(finalTranscript);
+            isListening = false;
+            toggleSpeechBtn.textContent = 'Start Listening';
+            toggleSpeechBtn.className = ACTION_BUTTON_CLASSES + ' ' + START_BUTTON_CLASSES;
+        };
+
+        recognition.onerror = (event) => {
+            console.error('Speech recognition error:', event.error);
+            isListening = false;
+            toggleSpeechBtn.textContent = 'Start Listening';
+            toggleSpeechBtn.className = ACTION_BUTTON_CLASSES + ' ' + START_BUTTON_CLASSES;
+
+            if (event.error === 'not-allowed') {
+                speechOutput.value = 'Microphone access denied. Please allow microphone permissions for this site in your browser settings.';
+            } else if (event.error === 'no-speech') {
+                speechOutput.value = 'No speech detected. Please try again.';
+            } else {
+                speechOutput.value = 'Error during speech recognition: ' + event.error;
+            }
+        };
+
+        recognition.onend = () => {
+            if (isListening) {
+                isListening = false;
+                toggleSpeechBtn.textContent = 'Start Listening';
+                toggleSpeechBtn.className = ACTION_BUTTON_CLASSES + ' ' + START_BUTTON_CLASSES;
+            }
+        };
+
+        toggleSpeechBtn.addEventListener('click', () => {
+            if (isListening) {
+                recognition.stop();
+                isListening = false;
+                toggleSpeechBtn.textContent = 'Start Listening';
+                toggleSpeechBtn.className = ACTION_BUTTON_CLASSES + ' ' + START_BUTTON_CLASSES;
+            } else {
+                speechOutput.value = 'Listening... Speak now.';
+                recognition.start();
+                isListening = true;
+                toggleSpeechBtn.textContent = 'Stop Listening';
+                toggleSpeechBtn.className = ACTION_BUTTON_CLASSES + ' ' + STOP_BUTTON_CLASSES;
+            }
+        });
+    } else {
+        toggleSpeechBtn.disabled = true;
+        speechSupportMessage.classList.remove('hidden');
+        speechSupportMessage.textContent = 'Web Speech API is not supported in this browser. Please use Chrome for this feature.';
+    }
+</script>
+{% endblock %}

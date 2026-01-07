@@ -1,0 +1,84 @@
+{% extends 'base_layout.html' %}
+
+{% block title %}Code Generation{% endblock %}
+{% block heading %}Code Generation Module{% endblock %}
+
+{% block content %}
+<section class="p-8 bg-card-bg rounded-xl shadow-lg border border-purple-300">
+    <h2 class="text-3xl font-semibold text-accent-purple mb-6 text-center">Generate Code with AI</h2>
+    <textarea
+        id="codePrompt"
+        class="w-full p-4 border border-purple-300 rounded-lg bg-purple-50 text-text-dark focus:ring-4 focus:ring-accent-purple focus:border-transparent h-40 resize-none mb-6 text-base sm:text-lg shadow-inner"
+        placeholder="Enter your prompt here (e.g., 'Write a Python function to sort a list')..."
+    ></textarea>
+    <div class="flex justify-center mb-6">
+        <button
+            id="generateCodeBtn"
+            class="action-button bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 focus:ring-purple-400"
+        >
+            Generate Code
+        </button>
+    </div>
+    <p id="codeError" class="text-red-500 text-sm mb-4 text-center hidden font-medium"></p>
+    <textarea
+        id="generatedCode"
+        class="w-full p-4 border border-purple-300 rounded-lg bg-gray-100 text-text-dark focus:ring-4 focus:ring-accent-purple focus:border-transparent h-64 resize-none font-mono text-sm sm:text-base shadow-inner"
+        placeholder="Generated code will appear here..."
+        readonly
+    ></textarea>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Shared classes for better consistency
+    const ACTION_BUTTON_CLASSES = 'px-8 py-3 rounded-full text-white font-semibold transition duration-300 ease-in-out focus:outline-none focus:ring-4 transform hover:scale-105 shadow-md';
+
+    // --- Code Generation Logic ---
+    const codePromptInput = document.getElementById('codePrompt');
+    const generateCodeBtn = document.getElementById('generateCodeBtn');
+    const generatedCodeOutput = document.getElementById('generatedCode');
+    const codeError = document.getElementById('codeError');
+
+    // Apply base action button classes
+    generateCodeBtn.className = ACTION_BUTTON_CLASSES + ' bg-gradient-to-r from-purple-500 to-purple-700 hover:from-purple-600 hover:to-purple-800 focus:ring-purple-400';
+
+    generateCodeBtn.addEventListener('click', async () => {
+        const prompt = codePromptInput.value.trim();
+        if (!prompt) {
+            codeError.textContent = 'Please enter a prompt for code generation.';
+            codeError.classList.remove('hidden');
+            return;
+        }
+
+        generateCodeBtn.textContent = 'Generating...';
+        generateCodeBtn.disabled = true;
+        generatedCodeOutput.value = 'Generating code, please wait...';
+        codeError.classList.add('hidden');
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/api/code-generation', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ prompt: prompt }),
+            });
+
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(`HTTP error! Status: ${response.status} - ${errorData.error || response.statusText}`);
+            }
+
+            const data = await response.json();
+            generatedCodeOutput.value = data.generated_code || 'No code generated. Please try a different prompt.';
+        } catch (error) {
+            console.error('Code generation failed:', error);
+            codeError.textContent = `Failed to generate code: ${error.message}. (Ensure backend is running and accessible)`;
+            codeError.classList.remove('hidden');
+            generatedCodeOutput.value = 'Error generating code.';
+        } finally {
+            generateCodeBtn.textContent = 'Generate Code';
+            generateCodeBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

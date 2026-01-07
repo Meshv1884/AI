@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Nexus | The Synthesis Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Roboto+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-color: #000000;
+            --primary-accent: #f472b6; /* Pink 400 */
+            --secondary-accent: #60a5fa; /* Blue 400 */
+            --border-color: rgba(255, 255, 255, 0.1);
+            --card-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #f8fafc; /* Slate 50 */
+            --text-secondary: #cbd5e1; /* Slate 300 */
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Inter', sans-serif;
+            overflow: hidden;
+        }
+
+        #aurora-bg {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            overflow: hidden;
+        }
+        .aurora-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.4;
+            transition: all 6s ease-in-out;
+        }
+        #shape1 { width: 400px; height: 400px; background-color: var(--primary-accent); top: 10%; left: 10%; }
+        #shape2 { width: 300px; height: 300px; background-color: var(--secondary-accent); bottom: 10%; right: 10%; }
+        #shape3 { width: 250px; height: 250px; background-color: #818cf8; top: 30%; right: 20%; }
+
+        /* --- Global UI Styles --- */
+        .font-mono { font-family: 'Roboto Mono', monospace; }
+        header {
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            background: rgba(10, 10, 10, 0.5);
+            border-bottom: 1px solid var(--border-color);
+        }
+        .btn {
+            border: 1px solid var(--border-color);
+            background-color: rgba(255,255,255,0.05);
+            transition: all 0.2s ease;
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        .btn-primary { background-color: var(--text-primary); color: #000; font-weight: 500; }
+        .btn-primary:hover { background-color: #fff; transform: translateY(-1px); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .btn-secondary:hover { background-color: rgba(255, 255, 255, 0.1); }
+
+        .ui-panel-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .ui-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+            border: 1px solid var(--border-color);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+            flex-grow: 1;
+        }
+
+        .form-input, .form-textarea {
+            background-color: rgba(0,0,0,0.2);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .form-input:focus, .form-textarea:focus {
+            border-color: var(--secondary-accent);
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.3);
+            background-color: rgba(0,0,0,0.3);
+            outline: none;
+        }
+
+        .sidebar-link { transition: all 0.2s ease; position: relative; border-radius: 8px; }
+        .sidebar-link.active { background-color: rgba(255, 255, 255, 0.1); color: var(--text-primary); }
+        .sidebar-link:hover:not(.active) { background-color: rgba(255, 255, 255, 0.05); }
+
+        .content-pane { animation: fadeInUp 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity:0; }
+
+        .bottom-nav-link {
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+        .bottom-nav-link.active {
+            background-color: rgba(255,255,255,0.1);
+            border-color: var(--border-color);
+            color: var(--text-primary);
+        }
+
+    </style>
+</head>
+<body class="antialiased">
+    <div id="aurora-bg">
+        <div id="shape1" class="aurora-shape"></div>
+        <div id="shape2" class="aurora-shape"></div>
+        <div id="shape3" class="aurora-shape"></div>
+    </div>
+
+    <header class="fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight cursor-pointer flex items-center gap-2" id="home-logo">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-white"><path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 7L12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 22V12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 7L12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 4.5L7 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Nexus</span>
+            </h1>
+        </div>
+    </header>
+
+    <main id="main-content" class="h-screen overflow-y-auto">
+        <section id="home-view" class="container mx-auto px-6 h-full flex items-center">
+            <div class="max-w-4xl" style="animation: fadeInUp 0.8s 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; opacity: 0;">
+                <h2 class="font-black text-5xl md:text-7xl tracking-tighter mb-4 bg-clip-text text-transparent bg-gradient-to-br from-white to-slate-400">
+                    The Synthesis Engine
+                </h2>
+                <p class="text-lg md:text-xl text-text-secondary max-w-2xl mb-8 leading-relaxed">
+                    A sophisticated suite of generative tools. Analyze and create with our advanced models for speech and code synthesis. Built for clarity, speed, and precision.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button id="explore-btn" class="btn btn-primary font-medium py-3 px-6 rounded-lg inline-flex items-center gap-2 justify-center">
+                        <span>Explore Capabilities</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- App View Container -->
+        <section id="app-view" class="hidden container mx-auto h-full px-6 flex-col md:flex-row gap-8 py-24">
+            <!-- Sidebar -->
+            <aside class="w-full md:w-1/4 lg:w-1/5 shrink-0 flex flex-col justify-between">
+                <nav class="sidebar-nav flex flex-row md:flex-col gap-2 border-b md:border-b-0 md:border-r-0 border-slate-800 pb-2 mb-4 md:pb-0 md:mb-0">
+                     <a href="#" data-target="speech" class="sidebar-link active flex items-center gap-3 px-4 py-2 text-text-secondary font-medium">
+                        <i data-lucide="mic" class="w-5 h-5"></i>
+                        <span class="hidden md:inline">Speech</span>
+                    </a>
+                    <a href="#" data-target="code" class="sidebar-link flex items-center gap-3 px-4 py-2 text-text-secondary font-medium">
+                        <i data-lucide="code-xml" class="w-5 h-5"></i>
+                        <span class="hidden md:inline">Code</span>
+                    </a>
+                </nav>
+                <button id="back-to-home-btn" class="btn btn-secondary hidden md:flex items-center gap-2 justify-center text-sm py-2 rounded-lg">
+                    <i data-lucide="home" class="w-4 h-4"></i>
+                    Back to Home
+                </button>
+            </aside>
+            <!-- Main Content Pane -->
+            <div id="content-pane-container" class="w-full md:w-3/4 lg:w-4/5">
+                <!-- Content will be injected here -->
+            </div>
+        </section>
+    </main>
+
+<template id="speech-template">
+    <div class="w-full max-w-4xl content-pane ui-panel-container">
+        <div class="ui-panel p-6 md:p-8">
+             <div class="flex items-center gap-4 mb-2"><i data-lucide="mic" class="w-8 h-8 text-secondary-accent"></i><h3 class="text-3xl font-bold tracking-tight">Speech Recognition</h3></div>
+             <p class="text-text-secondary mb-6">Capture and transcribe spoken language. Try saying "what can you do?" or "go to code".</p>
+             <div class="flex flex-col md:flex-row gap-4 items-center mb-4">
+                <button id="speech-btn" class="btn btn-secondary font-medium py-2 px-5 rounded-md w-full md:w-auto justify-center"><span id="speech-btn-text">Start Listening</span></button>
+                <p id="speech-status" class="text-text-secondary text-sm font-mono">// status: standby</p>
+            </div>
+             <p class="text-xs text-slate-500 font-mono mb-4">// Note: Commands like "open" or "search" may require you to allow pop-ups for this site.</p>
+             <div class="w-full h-16 bg-black/20 rounded-md border border-white/10 mb-4 overflow-hidden"><canvas id="audio-visualizer"></canvas></div>
+             <div class="min-h-[120px] p-4 bg-black/20 rounded-md border border-white/10 font-mono"><p id="speech-output" class="text-text-secondary">Your transcribed text will appear here.</p></div>
+        </div>
+        <footer class="bottom-nav mt-4 p-2 ui-panel flex items-center justify-center gap-2">
+            <a href="#" data-target="speech" class="bottom-nav-link active flex-1 text-center py-2 px-4 rounded-lg font-medium text-text-secondary">Speech</a>
+            <a href="#" data-target="code" class="bottom-nav-link flex-1 text-center py-2 px-4 rounded-lg font-medium text-text-secondary">Code</a>
+        </footer>
+    </div>
+</template>
+
+<template id="code-template">
+    <div class="w-full max-w-4xl content-pane ui-panel-container">
+        <div class="ui-panel p-6 md:p-8">
+            <div class="flex items-center gap-4 mb-2"><i data-lucide="code-xml" class="w-8 h-8 text-secondary-accent"></i><h3 class="text-3xl font-bold tracking-tight">Code Generation</h3></div>
+            <p class="text-text-secondary mb-6">Describe a UI component in natural language to generate code.</p>
+            <textarea id="code-prompt" rows="3" class="form-textarea px-4 py-3 w-full mb-4 font-mono text-sm" placeholder="e.g., A responsive pricing card with three tiers..."></textarea>
+            <button id="generate-code-btn" class="btn btn-primary py-2 px-5 rounded-md w-full justify-center font-medium">Generate Code</button>
+            <div id="code-results-container" class="mt-8 relative hidden"><div class="flex justify-between items-center mb-4"><h4 class="font-bold text-xl tracking-tight">Generated Output</h4><button id="copy-code-btn" class="btn btn-secondary text-xs py-1 px-2 rounded-md inline-flex items-center gap-1"><i data-lucide="copy" class="w-3 h-3"></i><span class="btn-copy-text">Copy</span></button></div><div id="code-loader" class="hidden"><p class="font-mono text-sm text-text-secondary mb-2" id="code-loader-text"></p><div class="w-full bg-white/10 rounded-full h-0.5"><div class="h-full bg-secondary-accent rounded-full animate-pulse"></div></div></div><div id="code-output" class="min-h-[200px] p-4 bg-black/20 rounded-md border border-white/10 font-mono text-sm whitespace-pre-wrap"></div></div>
+        </div>
+        <footer class="bottom-nav mt-4 p-2 ui-panel flex items-center justify-center gap-2">
+            <a href="#" data-target="speech" class="bottom-nav-link flex-1 text-center py-2 px-4 rounded-lg font-medium text-text-secondary">Speech</a>
+            <a href="#" data-target="code" class="bottom-nav-link active flex-1 text-center py-2 px-4 rounded-lg font-medium text-text-secondary">Code</a>
+        </footer>
+    </div>
+</template>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+
+            // --- Aurora Background Effect ---
+            const auroraBg = document.getElementById('aurora-bg');
+            document.body.addEventListener('mousemove', (e) => {
+                const { clientX, clientY } = e;
+                const { innerWidth, innerHeight } = window;
+                const xPercent = clientX / innerWidth;
+                const yPercent = clientY / innerHeight;
+
+                if (auroraBg) {
+                    auroraBg.style.transform = `translate(${(xPercent - 0.5) * 20}px, ${(yPercent - 0.5) * 20}px)`;
+                }
+            });
+
+            // --- App State & Navigation ---
+            const homeView = document.getElementById('home-view');
+            const appView = document.getElementById('app-view');
+            const contentPaneContainer = document.getElementById('content-pane-container');
+            let recognition;
+
+            const templates = {
+                speech: document.getElementById('speech-template').innerHTML,
+                code: document.getElementById('code-template').innerHTML
+            };
+
+            function showAppView(initialSection = 'speech') {
+                homeView.classList.add('hidden');
+                appView.classList.remove('hidden');
+                appView.classList.add('flex'); // Ensure flex is applied
+                loadContentPane(initialSection);
+            }
+
+            function showHomeView() {
+                if (appView) {
+                    appView.classList.add('hidden');
+                    appView.classList.remove('flex');
+                }
+                if (homeView) {
+                    homeView.classList.remove('hidden');
+                }
+            }
+
+            function loadContentPane(targetId) {
+                if (recognition) { recognition.stop(); }
+
+                const sidebarLinks = appView.querySelectorAll('.sidebar-link');
+                sidebarLinks.forEach(l => l.classList.toggle('active', l.dataset.target === targetId));
+
+                contentPaneContainer.innerHTML = templates[targetId];
+
+                const bottomNavLinks = contentPaneContainer.querySelectorAll('.bottom-nav-link');
+                bottomNavLinks.forEach(link => {
+                    link.classList.toggle('active', link.dataset.target === targetId);
+                    link.addEventListener('click', (e) => {
+                        e.preventDefault();
+                        loadContentPane(link.dataset.target);
+                    });
+                });
+
+                lucide.createIcons();
+                initializeSectionLogic(targetId);
+            }
+
+            document.getElementById('explore-btn').addEventListener('click', () => showAppView());
+            document.getElementById('home-logo').addEventListener('click', () => showHomeView());
+            document.getElementById('back-to-home-btn').addEventListener('click', () => showHomeView());
+
+            appView.querySelectorAll('.sidebar-link').forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    loadContentPane(link.dataset.target);
+                });
+            });
+
+            const initializeSectionLogic = (sectionId) => {
+                if (sectionId === 'speech') initSpeechLogic();
+                if (sectionId === 'code') initCodeLogic();
+            };
+
+            // --- Utility Functions ---
+            function handleCopyClick(button, contentSource) {
+                const textToCopy = contentSource.innerText;
+                navigator.clipboard.writeText(textToCopy).then(() => {
+                    const textEl = button.querySelector('.btn-copy-text');
+                    const iconEl = button.querySelector('i');
+                    if (textEl) textEl.textContent = 'Copied!';
+                    if (iconEl) iconEl.outerHTML = `<i data-lucide="check" class="w-3 h-3"></i>`;
+                    lucide.createIcons();
+                    setTimeout(() => {
+                        if (textEl) textEl.textContent = 'Copy';
+                        if(button.querySelector('i')) button.querySelector('i').outerHTML = `<i data-lucide="copy" class="w-3 h-3"></i>`;
+                        lucide.createIcons();
+                    }, 2000);
+                });
+            }
+
+            async function typeWriter(element, text, speed = 15) {
+                element.innerHTML = '';
+                const codeEl = document.createElement('code');
+                const preEl = document.createElement('pre');
+                preEl.appendChild(codeEl);
+                element.appendChild(preEl);
+
+                for (let i = 0; i < text.length; i++) {
+                    await new Promise(resolve => setTimeout(resolve, Math.random() * speed * 2));
+                    const substring = text.substring(0, i + 1);
+                    codeEl.innerHTML = highlightSyntax(substring) + '<span class="typing-cursor"></span>';
+                    element.scrollTop = element.scrollHeight;
+                }
+                codeEl.querySelector('.typing-cursor')?.remove();
+            }
+
+            function highlightSyntax(code) {
+                let html = code.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+                html = html.replace(/(&lt;!--.*?--&gt;)/g, '<span class="text-slate-500">$1</span>');
+                html = html.replace(/(&lt;\/?[\w\s="/.':;#-\(\)]*&gt;)/g, (match) => {
+                    return match
+                        .replace(/([\w-]+)=(".*?"|'.*?')/g, '<span class="text-pink-400">$1</span>=<span class="text-blue-300">$2</span>')
+                        .replace(/(&lt;\/?\w+)/g, '<span class="text-pink-500">$1</span>')
+                        .replace(/(\/?&gt;)/g, '<span class="text-pink-500">$1</span>');
+                });
+                return html;
+            }
+
+            function handleCommand(command) {
+                const statusEl = document.getElementById('speech-status');
+                const outputEl = document.getElementById('speech-output');
+                if (!statusEl || !outputEl) return;
+
+                // --- Internal App Navigation ---
+                if (command.includes('go to code') || command.includes('show code')) {
+                    loadContentPane('code');
+                    statusEl.textContent = '// command: navigating to Code Generation';
+                    return;
+                }
+                if (command.includes('go to speech') || command.includes('show speech')) {
+                    loadContentPane('speech');
+                    statusEl.textContent = '// command: navigating to Speech Recognition';
+                    return;
+                }
+                if (command.includes('go home') || command.includes('back to home')) {
+                    showHomeView();
+                    return;
+                }
+
+                // --- External Site Commands ---
+                if (command.includes('open youtube')) {
+                    window.open('https://www.youtube.com', '_blank');
+                    statusEl.textContent = '// command: opening youtube.com';
+                    return;
+                }
+                if (command.includes('open google') || command.includes('open chrome')) {
+                    window.open('https://www.google.com', '_blank');
+                    statusEl.textContent = '// command: opening google.com';
+                    return;
+                }
+                if (command.startsWith('search for')) {
+                    const query = command.substring('search for'.length).trim();
+                    if (query) {
+                        window.open(`https://www.google.com/search?q=${encodeURIComponent(query)}`, '_blank');
+                        statusEl.textContent = `// command: searching for "${query}"`;
+                    } else {
+                        statusEl.textContent = `// command error: search query was empty`;
+                    }
+                    return;
+                }
+
+                // --- Fun & Info Commands ---
+                if (command.includes('what can you do') || command.includes('help')) {
+                    const abilities = `I can perform several tasks. Try saying:\n\n- "Go to code" to switch modules.\n- "Open YouTube" to launch a website.\n- "Search for the weather in Paris".\n- "Tell me a joke" for some humor.`;
+                    outputEl.innerText = `> ${abilities}`;
+                    statusEl.textContent = '// command: listing abilities';
+                    return;
+                }
+                if (command.includes('tell me a joke')) {
+                    const jokes = [
+                        "Why don't scientists trust atoms? Because they make up everything!",
+                        "Why did the scarecrow win an award? Because he was outstanding in his field!",
+                        "I told my wife she should embrace her mistakes. She gave me a hug.",
+                        "What do you call fake spaghetti? An Impasta!"
+                    ];
+                    const joke = jokes[Math.floor(Math.random() * jokes.length)];
+                    outputEl.textContent = `> ${joke}`;
+                    statusEl.textContent = '// command: telling a joke';
+                    return;
+                }
+            }
+
+            // --- Feature Logic ---
+            function initSpeechLogic() {
+                const speechBtn = document.getElementById('speech-btn');
+                const speechBtnText = document.getElementById('speech-btn-text');
+                const speechStatus = document.getElementById('speech-status');
+                const speechOutput = document.getElementById('speech-output');
+                const visualizerCanvas = document.getElementById('audio-visualizer');
+                const vizCtx = visualizerCanvas.getContext('2d');
+                let isListening = false;
+                let audioContext, analyser, visualizerFrameId;
+
+                visualizerCanvas.width = visualizerCanvas.offsetWidth * window.devicePixelRatio;
+                visualizerCanvas.height = visualizerCanvas.offsetHeight * window.devicePixelRatio;
+                vizCtx.scale(window.devicePixelRatio, window.devicePixelRatio);
+
+                async function setupAudioVisualizer() {
+                    try {
+                        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        analyser = audioContext.createAnalyser();
+                        const source = audioContext.createMediaStreamSource(stream);
+                        source.connect(analyser);
+                        analyser.fftSize = 256;
+                        const bufferLength = analyser.frequencyBinCount;
+                        const dataArray = new Uint8Array(bufferLength);
+
+                        function draw() {
+                            visualizerFrameId = requestAnimationFrame(draw);
+                            analyser.getByteFrequencyData(dataArray);
+                            vizCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height);
+                            const barWidth = (visualizerCanvas.offsetWidth / bufferLength) * 2.5;
+                            let x = 0;
+                            for(let i = 0; i < bufferLength; i++) {
+                                const barHeight = Math.pow(dataArray[i] / 255, 2.5) * visualizerCanvas.offsetHeight;
+                                vizCtx.fillStyle = `rgba(96, 165, 250, ${barHeight / visualizerCanvas.offsetHeight})`;
+                                vizCtx.fillRect(x, visualizerCanvas.offsetHeight - barHeight, barWidth, barHeight);
+                                x += barWidth + 1;
+                            }
+                        }
+                        draw();
+                    } catch (err) { speechStatus.textContent = '// status: microphone access denied'; }
+                }
+
+                if ('webkitSpeechRecognition' in window) {
+                    recognition = new webkitSpeechRecognition();
+                    recognition.continuous = true; recognition.interimResults = true; recognition.lang = 'en-US';
+                    recognition.onstart = () => { isListening = true; speechBtnText.textContent = 'Stop Listening'; speechStatus.textContent = '// status: active'; speechBtn.classList.add('bg-red-500/10'); setupAudioVisualizer(); };
+                    recognition.onend = () => { isListening = false; speechBtnText.textContent = 'Start Listening'; speechStatus.textContent = '// status: standby'; speechBtn.classList.remove('bg-red-500/10'); if (visualizerFrameId) { cancelAnimationFrame(visualizerFrameId); vizCtx.clearRect(0, 0, visualizerCanvas.width, visualizerCanvas.height); } if (audioContext) { audioContext.close(); } };
+                    recognition.onerror = (e) => { speechStatus.textContent = `// error: ${e.error}`; };
+                    recognition.onresult = (e) => {
+                        let final_transcript = '';
+                        let interim_transcript = '';
+                        for (let i = e.resultIndex; i < e.results.length; ++i) {
+                            if (e.results[i].isFinal) {
+                                final_transcript += e.results[i][0].transcript;
+                            } else {
+                                interim_transcript += e.results[i][0].transcript;
+                            }
+                        }
+
+                        document.getElementById('speech-output').innerHTML = `> <span class="text-white">${final_transcript}</span><span class="text-slate-400">${interim_transcript}</span>`;
+
+                        if (final_transcript) {
+                            handleCommand(final_transcript.trim().toLowerCase());
+                        }
+                    };
+                } else { speechBtn.disabled = true; speechStatus.textContent = '// status: not supported'; }
+
+                speechBtn.addEventListener('click', () => {
+                    if (isListening) { recognition.stop(); } else { recognition.start(); }
+                });
+            }
+
+            function initCodeLogic() {
+                const generateCodeBtn = document.getElementById('generate-code-btn');
+                const codePrompt = document.getElementById('code-prompt');
+                const codeOutput = document.getElementById('code-output');
+                const codeResultsContainer = document.getElementById('code-results-container');
+                const codeLoader = document.getElementById('code-loader');
+                const codeLoaderText = document.getElementById('code-loader-text');
+                const copyBtn = document.getElementById('copy-code-btn');
+
+                copyBtn.addEventListener('click', () => handleCopyClick(copyBtn, codeOutput));
+
+                async function callCodeGenerationAPI(prompt) {
+                    try {
+                        const response = await fetch('http://127.0.0.1:5000/api/code-generation', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json', },
+                            body: JSON.stringify({ prompt: prompt }),
+                        });
+                        if (!response.ok) {
+                            const errorData = await response.json();
+                            throw new Error(errorData.error || `HTTP error! status: ${response.status}`);
+                        }
+                        const data = await response.json();
+                        return data.generated_code;
+                    } catch (error) {
+                        console.error('API Call failed:', error);
+                        return `// Error: Could not connect to the generation service.\n// Please ensure the backend is running and accessible.\n// Details: ${error.message}`;
+                    }
+                }
+
+                generateCodeBtn.addEventListener('click', async () => {
+                    const prompt = codePrompt.value.trim();
+                    if (!prompt) return;
+
+                    codeResultsContainer.classList.remove('hidden');
+                    codeLoader.classList.remove('hidden');
+                    codeOutput.innerHTML = '';
+                    codeLoaderText.textContent = "Synthesizing code from prompt...";
+
+                    const generatedCode = await callCodeGenerationAPI(prompt);
+
+                    codeLoader.classList.add('hidden');
+                    await typeWriter(codeOutput, generatedCode);
+                });
+            }
+
+            // Load initial view
+            showHomeView();
+        });
+    </script>
+</body>
+</html>
+
